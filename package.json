@@ -18,15 +18,16 @@
     "tf:apply": "npm run package && cd terraform && terraform apply"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.24.3",
+    "@modelcontextprotocol/node": "^2.1.3",
+    "@modelcontextprotocol/server": "^2.6.0",
     "zod": "^4.6.7",
-    "zxing-wasm": "^3.1.2"
+    "zxing-wasm": "^3.1.9"
   },
   "devDependencies": {
-    "@types/aws-lambda": "^8.10.150",
+    "@types/aws-lambda": "^8.10.166",
     "@types/node": "^26.6.12",
-    "esbuild": "^0.28.1",
-    "tsx": "^4.19.2",
-    "typescript": "^5.7.3"
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2"
   }
 }

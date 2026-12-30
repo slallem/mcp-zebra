@@ -3,9 +3,8 @@ import type {
   APIGatewayProxyStructuredResultV2,
   Context,
 } from "aws-lambda";
-import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/server";
 
-import { createMcpServer } from "./mcpServer.js";
+import { CORS_ALLOW_HEADERS, mcpHandler } from "./mcpHandler.js";
 
 function eventToRequest(event: APIGatewayProxyEventV2): Request {
   const host = event.headers?.host ?? event.requestContext.domainName;
@@ -57,26 +56,14 @@ export async function handler(
       headers: {
         "access-control-allow-origin": "*",
         "access-control-allow-methods": "GET,POST,DELETE,OPTIONS",
-        "access-control-allow-headers": "content-type,mcp-protocol-version,mcp-session-id",
+        "access-control-allow-headers": CORS_ALLOW_HEADERS,
       },
       body: "",
     };
   }
 
-  const server = createMcpServer();
-  const transport = new WebStandardStreamableHTTPServerTransport({
-    sessionIdGenerator: undefined,
-    enableJsonResponse: true,
-  });
-
-  try {
-    await server.connect(transport);
-    const request = eventToRequest(event);
-    const response = await transport.handleRequest(request);
-    const result = await responseToResult(response);
-    result.headers = { ...result.headers, "access-control-allow-origin": "*" };
-    return result;
-  } finally {
-    await transport.close();
-  }
+  const response = await mcpHandler.fetch(eventToRequest(event));
+  const result = await responseToResult(response);
+  result.headers = { ...result.headers, "access-control-allow-origin": "*" };
+  return result;
 }

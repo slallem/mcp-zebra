@@ -27,11 +27,11 @@ during testing.
 
 - **Runtime**: Node.js 26, TypeScript, bundled to a single CommonJS file with esbuild.
 - **MCP transport**: [`@modelcontextprotocol/server`](https://github.com/modelcontextprotocol/typescript-sdk)'s
-  `WebStandardStreamableHTTPServerTransport`, used directly with the Fetch API `Request`/`Response`
-  objects — no Express, no Lambda web-adapter layer. `src/lambda.ts` adapts API Gateway's
-  `APIGatewayProxyEventV2` to/from those Fetch types. The transport runs **stateless** (no session
-  ID, plain JSON responses instead of SSE) since API Gateway + Lambda is a buffered
-  request/response model, not a place to hold long-lived SSE streams open.
+  `createMcpHandler` (`src/mcpHandler.ts`), shared by the Lambda and local servers. It serves the
+  2026-07-28 protocol and still accepts 2025-era clients. `src/lambda.ts` adapts API Gateway's
+  `APIGatewayProxyEventV2` to/from Fetch `Request`/`Response`, and `src/local.ts` uses `toNodeHandler`
+  from `@modelcontextprotocol/node`. The server is **stateless** and answers with plain JSON, since
+  API Gateway + Lambda buffers whole responses. For the same reason `subscriptions/listen` is rejected.
 - **Infra**: API Gateway HTTP API → Lambda (`ANY /mcp`), Terraform-managed, arm64.
 
 ```
@@ -42,7 +42,8 @@ MCP client -> API Gateway (HTTP API) -> Lambda (index.handler) -> McpServer + to
 
 ```
 src/
-  mcpServer.ts        # tool registration (shared by lambda + local dev)
+  mcpServer.ts        # tool registration
+  mcpHandler.ts        # MCP HTTP handler (shared by lambda + local dev)
   lambda.ts            # Lambda handler: API Gateway <-> Fetch Request/Response
   local.ts             # plain node:http server for local testing
   tools/
@@ -133,10 +134,9 @@ terraform apply -var="aws_region=eu-west-1" -var="stage_name=dev"
 - CORS is wide open (`*`) and there's no authentication in front of the endpoint — fine for a
   demo, not for anything handling sensitive data. Put an authorizer (e.g. an API Gateway JWT
   authorizer) in front of it before using this for anything real.
-- A fresh `McpServer`/transport pair is created per request rather than reused across warm Lambda
-  invocations. This matches the SDK's documented stateless-HTTP pattern and sidesteps known bugs
-  around reusing a stateless transport across requests; the cost (re-registering four tools) is
-  negligible next to Lambda's own cold-start overhead.
+- A fresh `McpServer` is created per request rather than reused across warm Lambda invocations,
+  so no state leaks between requests; the cost (re-registering four tools) is negligible next to
+  Lambda's own cold-start overhead.
 
 ## Node.js version
 

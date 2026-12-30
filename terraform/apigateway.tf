@@ -5,7 +5,7 @@ resource "aws_apigatewayv2_api" "mcp" {
   cors_configuration {
     allow_origins = ["*"]
     allow_methods = ["GET", "POST", "DELETE", "OPTIONS"]
-    allow_headers = ["content-type", "mcp-protocol-version", "mcp-session-id"]
+    allow_headers = ["content-type", "mcp-protocol-version", "mcp-session-id", "mcp-method", "mcp-name"]
   }
 
   tags = local.common_tags

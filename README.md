@@ -1,9 +1,9 @@
 # mcp-zebra
 
-![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933?logo=nodedotjs&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-26%2B-339933?logo=nodedotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)
 ![AWS Lambda](https://custom-icon-badges.demolab.com/badge/AWS%20Lambda-232F3E?logo=aws&logoColor=white)
-![Terraform](https://img.shields.io/badge/Terraform-%3E%3D1.5-844FBA?logo=terraform&logoColor=white)
+![Terraform](https://img.shields.io/badge/Terraform-%3E%3D1.10-844FBA?logo=terraform&logoColor=white)
 ![MCP](https://img.shields.io/badge/MCP-Server-000000?logo=modelcontextprotocol&logoColor=white)
 
 An [MCP](https://modelcontextprotocol.io) server exposing barcode/GTIN tools, deployed as an
@@ -25,7 +25,7 @@ during testing.
 
 ## Architecture
 
-- **Runtime**: Node.js 22, TypeScript, bundled to a single CommonJS file with esbuild.
+- **Runtime**: Node.js 26, TypeScript, bundled to a single CommonJS file with esbuild.
 - **MCP transport**: [`@modelcontextprotocol/sdk`](https://github.com/modelcontextprotocol/typescript-sdk)'s
   `WebStandardStreamableHTTPServerTransport`, used directly with the Fetch API `Request`/`Response`
   objects — no Express, no Lambda web-adapter layer. `src/lambda.ts` adapts API Gateway's
@@ -56,8 +56,8 @@ esbuild.config.mjs      # bundles src/lambda.ts -> dist/index.js (+ copies the .
 
 ## Prerequisites
 
-- Node.js 22+
-- Terraform >= 1.5
+- Node.js 26+ (with [mise](https://mise.jdx.dev), `mise install` picks up the version in `mise.toml`)
+- Terraform >= 1.10
 - An AWS account/credentials configured (e.g. via `aws configure` or environment variables) with
   permission to create Lambda, API Gateway, IAM and CloudWatch Logs resources.
 
@@ -83,6 +83,7 @@ curl -s http://localhost:3000/mcp \
 ## Build & deploy
 
 ```bash
+cp terraform/backend.hcl.example terraform/backend.hcl   # first time only, then fill in your values
 npm install
 npm run tf:init     # terraform init (first time only)
 npm run tf:apply     # builds the Lambda bundle, zips it, then terraform apply
@@ -91,6 +92,14 @@ npm run tf:apply     # builds the Lambda bundle, zips it, then terraform apply
 `npm run tf:apply` runs `npm run package` first (esbuild bundle + copy the zxing WASM binary +
 zip into `build/lambda.zip`), so Terraform always deploys the code you just built. Terraform will
 print `mcp_endpoint_url` when it's done — that's the URL to point your MCP client at.
+
+If you initialized Terraform before the move to the AWS provider 6.x, upgrade the installed
+provider once, then review the plan before applying:
+
+```bash
+cd terraform && terraform init -upgrade -backend-config=backend.hcl
+cd .. && npm run tf:plan
+```
 
 To tear everything down:
 
@@ -131,11 +140,8 @@ terraform apply -var="aws_region=eu-west-1" -var="stage_name=dev"
 
 ## Node.js version
 
-The Lambda function targets `nodejs22.x` (`terraform/lambda.tf`), currently the newest
-AWS Lambda-managed Node.js runtime. AWS Lambda's minimum supported runtime is `nodejs20.x`
-(`nodejs18.x` and older have reached end-of-support and can no longer be created or updated).
-Track supported/deprecated runtimes at the
-[AWS Lambda runtimes docs](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html) —
-each runtime is deprecated roughly in line with the corresponding Node.js version's own
-[upstream end-of-life](https://github.com/nodejs/release#release-schedule), after which AWS stops
-patching it (functions keep running, but on an unmaintained runtime).
+The Lambda function targets `nodejs26.x` (`terraform/lambda.tf`), and local development uses
+Node.js 26 (`mise.toml`). AWS currently plans to deprecate `nodejs26.x` on April 30, 2029; track
+the dates in the
+[AWS Lambda runtimes docs](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html).
+After deprecation functions keep running, but on a runtime that is no longer patched.

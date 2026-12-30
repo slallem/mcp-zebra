@@ -53,7 +53,7 @@ export function createMcpServer(): McpServer {
         "randomised and a correct check digit is appended.",
       inputSchema: z.object({
         length: z
-          .union([z.literal(8), z.literal(12), z.literal(13), z.literal(14)])
+          .literal([8, 12, 13, 14])
           .default(13)
           .describe(`GTIN length to generate. One of: ${VALID_GTIN_LENGTHS.join(", ")}.`),
         prefix: z

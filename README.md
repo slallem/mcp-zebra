@@ -1,7 +1,7 @@
 # mcp-zebra
 
 ![Node.js](https://img.shields.io/badge/Node.js-26%2B-339933?logo=nodedotjs&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-7.1-3178C6?logo=typescript&logoColor=white)
 ![AWS Lambda](https://custom-icon-badges.demolab.com/badge/AWS%20Lambda-232F3E?logo=aws&logoColor=white)
 ![Terraform](https://img.shields.io/badge/Terraform-%3E%3D1.10-844FBA?logo=terraform&logoColor=white)
 ![MCP](https://img.shields.io/badge/MCP-Server-000000?logo=modelcontextprotocol&logoColor=white)
@@ -26,7 +26,7 @@ during testing.
 ## Architecture
 
 - **Runtime**: Node.js 26, TypeScript, bundled to a single CommonJS file with esbuild.
-- **MCP transport**: [`@modelcontextprotocol/sdk`](https://github.com/modelcontextprotocol/typescript-sdk)'s
+- **MCP transport**: [`@modelcontextprotocol/server`](https://github.com/modelcontextprotocol/typescript-sdk)'s
   `WebStandardStreamableHTTPServerTransport`, used directly with the Fetch API `Request`/`Response`
   objects — no Express, no Lambda web-adapter layer. `src/lambda.ts` adapts API Gateway's
   `APIGatewayProxyEventV2` to/from those Fetch types. The transport runs **stateless** (no session

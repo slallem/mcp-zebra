@@ -25,7 +25,7 @@ during testing.
 
 ## Architecture
 
-- **Runtime**: Node.js 22, TypeScript, bundled to a single CommonJS file with esbuild.
+- **Runtime**: Node.js 26, TypeScript, bundled to a single CommonJS file with esbuild.
 - **MCP transport**: [`@modelcontextprotocol/sdk`](https://github.com/modelcontextprotocol/typescript-sdk)'s
   `WebStandardStreamableHTTPServerTransport`, used directly with the Fetch API `Request`/`Response`
   objects — no Express, no Lambda web-adapter layer. `src/lambda.ts` adapts API Gateway's
@@ -56,7 +56,7 @@ esbuild.config.mjs      # bundles src/lambda.ts -> dist/index.js (+ copies the .
 
 ## Prerequisites
 
-- Node.js 22+
+- Node.js 26+
 - Terraform >= 1.5
 - An AWS account/credentials configured (e.g. via `aws configure` or environment variables) with
   permission to create Lambda, API Gateway, IAM and CloudWatch Logs resources.
@@ -131,11 +131,8 @@ terraform apply -var="aws_region=eu-west-1" -var="stage_name=dev"
 
 ## Node.js version
 
-The Lambda function targets `nodejs22.x` (`terraform/lambda.tf`), currently the newest
-AWS Lambda-managed Node.js runtime. AWS Lambda's minimum supported runtime is `nodejs20.x`
-(`nodejs18.x` and older have reached end-of-support and can no longer be created or updated).
-Track supported/deprecated runtimes at the
-[AWS Lambda runtimes docs](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html) —
-each runtime is deprecated roughly in line with the corresponding Node.js version's own
-[upstream end-of-life](https://github.com/nodejs/release#release-schedule), after which AWS stops
-patching it (functions keep running, but on an unmaintained runtime).
+The Lambda function targets `nodejs26.x` (`terraform/lambda.tf`), and local development uses
+Node.js 26 (`mise.toml`). AWS currently plans to deprecate `nodejs26.x` on April 30, 2029; track
+the dates in the
+[AWS Lambda runtimes docs](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html).
+After deprecation functions keep running, but on a runtime that is no longer patched.

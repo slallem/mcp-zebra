@@ -8,7 +8,7 @@ await build({
   outfile: "dist/index.js",
   bundle: true,
   platform: "node",
-  target: "node20",
+  target: "node26",
   format: "cjs",
   sourcemap: true,
   minify: false,

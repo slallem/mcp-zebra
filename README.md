@@ -1,9 +1,9 @@
 # mcp-zebra
 
-![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933?logo=nodedotjs&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-26%2B-339933?logo=nodedotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?logo=typescript&logoColor=white)
 ![AWS Lambda](https://custom-icon-badges.demolab.com/badge/AWS%20Lambda-232F3E?logo=aws&logoColor=white)
-![Terraform](https://img.shields.io/badge/Terraform-%3E%3D1.5-844FBA?logo=terraform&logoColor=white)
+![Terraform](https://img.shields.io/badge/Terraform-%3E%3D1.10-844FBA?logo=terraform&logoColor=white)
 ![MCP](https://img.shields.io/badge/MCP-Server-000000?logo=modelcontextprotocol&logoColor=white)
 
 An [MCP](https://modelcontextprotocol.io) server exposing barcode/GTIN tools, deployed as an
@@ -56,8 +56,8 @@ esbuild.config.mjs      # bundles src/lambda.ts -> dist/index.js (+ copies the .
 
 ## Prerequisites
 
-- Node.js 26+
-- Terraform >= 1.5
+- Node.js 26+ (with [mise](https://mise.jdx.dev), `mise install` picks up the version in `mise.toml`)
+- Terraform >= 1.10
 - An AWS account/credentials configured (e.g. via `aws configure` or environment variables) with
   permission to create Lambda, API Gateway, IAM and CloudWatch Logs resources.
 
@@ -83,6 +83,7 @@ curl -s http://localhost:3000/mcp \
 ## Build & deploy
 
 ```bash
+cp terraform/backend.hcl.example terraform/backend.hcl   # first time only, then fill in your values
 npm install
 npm run tf:init     # terraform init (first time only)
 npm run tf:apply     # builds the Lambda bundle, zips it, then terraform apply
@@ -91,6 +92,14 @@ npm run tf:apply     # builds the Lambda bundle, zips it, then terraform apply
 `npm run tf:apply` runs `npm run package` first (esbuild bundle + copy the zxing WASM binary +
 zip into `build/lambda.zip`), so Terraform always deploys the code you just built. Terraform will
 print `mcp_endpoint_url` when it's done — that's the URL to point your MCP client at.
+
+If you initialized Terraform before the move to the AWS provider 6.x, upgrade the installed
+provider once, then review the plan before applying:
+
+```bash
+cd terraform && terraform init -upgrade -backend-config=backend.hcl
+cd .. && npm run tf:plan
+```
 
 To tear everything down:
 

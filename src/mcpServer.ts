@@ -12,10 +12,9 @@ const SERVER_NAME = "mcp-zebra";
 const SERVER_VERSION = "0.1.0";
 
 /**
- * Builds a fresh McpServer with all barcode tools registered. A new instance
- * is created per request (see src/lambda.ts and src/local.ts) rather than
- * reused across invocations, matching the SDK's documented stateless HTTP
- * pattern and avoiding cross-request state leaking between transports.
+ * Builds a fresh McpServer with all barcode tools registered. It is the factory
+ * for the handler in src/mcpHandler.ts, which calls it once per request so no
+ * state leaks between requests.
  */
 export function createMcpServer(): McpServer {
   const server = new McpServer({ name: SERVER_NAME, version: SERVER_VERSION });

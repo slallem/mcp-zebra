@@ -19,8 +19,7 @@ function resolveWasmBinary(): ArrayBuffer {
     wasmPath = path.join(__dirname, "zxing_full.wasm");
   } else {
     const requireFromHere = createRequire(import.meta.url);
-    const pkgPath = requireFromHere.resolve("zxing-wasm/package.json");
-    wasmPath = path.join(path.dirname(pkgPath), "dist", "full", "zxing_full.wasm");
+    wasmPath = requireFromHere.resolve("zxing-wasm/full/zxing_full.wasm");
   }
   const buffer = readFileSync(wasmPath);
   return buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength) as ArrayBuffer;

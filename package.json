@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "tsx watch src/local.ts",
     "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
     "build": "node esbuild.config.mjs",
     "package": "npm run build && mkdir -p build && cd dist && zip -q -r ../build/lambda.zip index.js index.js.map zxing_full.wasm",
     "clean": "rm -rf dist build",

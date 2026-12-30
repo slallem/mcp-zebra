@@ -27,8 +27,8 @@ during testing.
 
 - **Runtime**: Node.js 26, TypeScript, bundled to a single CommonJS file with esbuild.
 - **MCP transport**: [`@modelcontextprotocol/server`](https://github.com/modelcontextprotocol/typescript-sdk)'s
-  `createMcpHandler` (`src/mcpHandler.ts`), shared by the Lambda and local servers. It serves the
-  2026-07-28 protocol and still accepts 2025-era clients. `src/lambda.ts` adapts API Gateway's
+  `createMcpHandler` (`src/mcpHandler.ts`), shared by the Lambda and local servers, for the
+  2026-07-28 protocol, with a stateless `WebStandardStreamableHTTPServerTransport` for 2025-era clients. `src/lambda.ts` adapts API Gateway's
   `APIGatewayProxyEventV2` to/from Fetch `Request`/`Response`, and `src/local.ts` uses `toNodeHandler`
   from `@modelcontextprotocol/node`. The server is **stateless** and answers with plain JSON, since
   API Gateway + Lambda buffers whole responses. For the same reason `subscriptions/listen` is rejected.
@@ -114,6 +114,7 @@ cd terraform && terraform destroy
 | ------------------ | ---------------------------------------------------------------------- |
 | `npm run dev`      | Local dev server with hot reload (`tsx watch src/local.ts`).        |
 | `npm run typecheck` | `tsc --noEmit`                                                       |
+| `npm test`         | Calls the four tools through the Lambda handler, in both protocol versions. |
 | `npm run build`    | esbuild bundle to `dist/index.js` + copy `zxing_full.wasm` next to it. |
 | `npm run package`   | `build` + zip into `build/lambda.zip`.                              |
 | `npm run tf:plan`   | `package` + `terraform plan`.                                       |
